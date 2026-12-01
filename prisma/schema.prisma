@@ -602,10 +602,29 @@ model Service {
   image       String?
   description String?
   longText    String?
+  details     String?
+
+  // Service Content
+  highlights   Json?
+  benefits     Json?
+  duration     String?
+  mode         String?
+  bestFor      String?
+  practitioner String?
+  howItWorks   Json?
+  faqs         Json?
+  testimonials Json?
+
+  // SEO
+  seoTitle           String?
+  metaDescription    String?
+  primaryKeyword     String?
+  supportingKeywords String?
 
   price Float?
 
   categoryId String?
+  isActive Boolean @default(true)
 
   category           Category?           @relation(fields: [categoryId], references: [id])
   astrologerMappings ServiceAstrologer[]
@@ -1423,11 +1442,11 @@ model ServiceBooking {
   astrologer   Astrologer? @relation(fields: [astrologerId], references: [id])
 
   name  String
-  email String
+  //email String
   phone String
 
   dob String
-  tob String
+  //tob String
   pob String
 
   gender  String?
@@ -2168,4 +2187,19 @@ model LiveViewerSession {
   @@unique([liveStreamId, userId])
   @@unique([liveStreamId, agoraUid])
   @@index([userId, expiresAt])
+}
+
+model HealingEnquiry {
+  id        String   @id @default(cuid())
+  name      String
+  phone     String
+  dob       String
+  gender    String
+  tag       String   @default("ENQUIRY")
+  createdAt DateTime @default(now())
+  concern String?
+
+  @@index([phone])
+  @@index([tag])
+  @@index([createdAt])
 }

@@ -10,7 +10,7 @@ export const generateAccessToken = (user) => {
     },
     process.env.JWT_SECRET,
     {
-      expiresIn: "1d",
+      expiresIn: "15m",
     }
   );
 };
@@ -23,7 +23,7 @@ export const generateRefreshToken = (user) => {
     },
     process.env.JWT_REFRESH_SECRET,
     {
-      expiresIn: "7d",
+      expiresIn: "180d",
     }
   );
 };
