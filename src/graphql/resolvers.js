@@ -1828,11 +1828,11 @@ export default {
               astrologerId: true,
 
               name: true,
-              email: true,
+              //email: true,
               phone: true,
 
               dob: true,
-              tob: true,
+              //tob: true,
               pob: true,
               gender: true,
               concern: true,

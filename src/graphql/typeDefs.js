@@ -701,7 +701,7 @@ export default gql`
     name: String!
 
     dob: String!
-    tob: String!
+   // tob: String!
     pob: String!
 
     gender: String
