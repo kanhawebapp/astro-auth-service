@@ -3020,41 +3020,69 @@ export default {
         throw new Error(error.message);
       }
     },
-    toggleAstrologerService: async (
-      _,
-      { astrologerId, serviceType, status },
-      { user },
-    ) => {
-      if (!user) {
-        throw new Error("Unauthorized");
-      }
+ toggleAstrologerService: async (
+  _,
+  { astrologerId, serviceType, status },
+  { user },
+) => {
+  if (!user) {
+    throw new Error("Unauthorized");
+  }
 
-      const fieldMap = {
-        CHAT: "isChatActive",
-        CALL: "isCallActive",
-        LIVE: "isLiveActive",
-        PROMOTIONAL: "isPromotional",
-      };
+  const fieldMap = {
+    CHAT: "isChatActive",
+    CALL: "isCallActive",
+    LIVE: "isLiveActive",
+    PROMOTIONAL: "isPromotional",
+  };
 
-      const field = fieldMap[serviceType];
+  const field = fieldMap[serviceType];
 
-      await prisma.astrologer.update({
-        where: {
-          id: astrologerId,
-        },
-        data: {
-          [field]: status,
-        },
-      });
+  if (!field) {
+    throw new Error("Invalid service type");
+  }
 
-      return {
-        success: true,
-        message: `${serviceType} ${
-          status ? "enabled" : "disabled"
-        } successfully`,
-      };
+  // Fetch Global Availability
+  const astrologer = await prisma.astrologer.findUnique({
+    where: {
+      id: astrologerId,
     },
+    select: {
+      isGlobalChat: true,
+      isGlobalCall: true,
+    },
+  });
 
+  if (!astrologer) {
+    throw new Error("Astrologer not found");
+  }
+
+  // Global Chat ON => Online Chat cannot be enabled
+  if (serviceType === "CHAT" && status && astrologer.isGlobalChat) {
+    throw new Error("Chat is disabled because Global Chat is enabled");
+  }
+
+  // Global Call ON => Online Call cannot be enabled
+  if (serviceType === "CALL" && status && astrologer.isGlobalCall) {
+    throw new Error("Call is disabled because Global Call is enabled");
+  }
+
+  await prisma.astrologer.update({
+    where: {
+      id: astrologerId,
+    },
+    data: {
+      [field]: status,
+    },
+  });
+
+  return {
+    success: true,
+    message: `${serviceType} ${
+      status ? "enabled" : "disabled"
+    } successfully`,
+  };
+},
     startLiveToggleServices: async (
       _,
       { astrologerId, serviceType, status },

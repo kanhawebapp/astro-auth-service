@@ -50,6 +50,8 @@ export default gql`
     isCallActive: Boolean
     isLiveActive: Boolean
     isPromotional: Boolean
+    isGlobalChat: Boolean
+    isGlobalCall: Boolean
   }
 
   type Address {
@@ -701,7 +703,7 @@ export default gql`
     name: String!
 
     dob: String!
-   
+
     pob: String!
 
     gender: String
@@ -1141,9 +1143,6 @@ export default gql`
       action: LiveInteractionAction!
     ): LiveInteractionRequest!
 
-    endLiveInteraction(
-  requestId: ID!
-): LiveInteractionRequest!
-
+    endLiveInteraction(requestId: ID!): LiveInteractionRequest!
   }
 `;
