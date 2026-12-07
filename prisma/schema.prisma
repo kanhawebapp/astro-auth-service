@@ -203,7 +203,7 @@ model Review {
   sessionId String?  @unique
   session   Session? @relation(fields: [sessionId], references: [id])
 
-  rating Int
+  rating Float
 
   comment String?
 
@@ -263,7 +263,7 @@ model Astrologer {
   displayName String
 
   refreshToken String? @db.Text
-rank Int @default(0)
+  rank Int @default(0)
   languages String[]
   skills    String[]
   problems  String[]
