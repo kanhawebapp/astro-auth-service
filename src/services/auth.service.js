@@ -418,26 +418,29 @@ export const getActiveChatByAstrologerIdService = async (
     // =====================================================
     // 8. CALCULATE TOTAL AND REMAINING CHAT TIME
     // =====================================================
-
+    console.log("chatTime--------1",chatTime);
     const currentTime = Date.now();
 
     const totalSeconds = Math.floor(chatTime * 60);
+    console.log("chatTime----totalSeconds----2",totalSeconds);
 
     const elapsedSeconds = Math.max(
       0,
       Math.floor((currentTime - startTime) / 1000),
     );
-
+    console.log("chatTime----elapsedSeconds----3",elapsedSeconds);
     const remainingSeconds = Math.max(
       0,
       totalSeconds - elapsedSeconds,
     );
+    console.log("chatTime----remainingSeconds----4",remainingSeconds);
 
     const remainingMinutes = Math.floor(
       remainingSeconds / 60,
     );
-
+   console.log("chatTime----remainingMinutes----5",remainingMinutes);
     const endTime = startTime + totalSeconds * 1000;
+    console.log("chatTime----endTime----6",endTime);
 
     // =====================================================
     // 9. RETURN ACTIVE CHAT DETAILS
