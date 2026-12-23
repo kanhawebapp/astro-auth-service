@@ -5,6 +5,7 @@ import {
   refreshTokenService,
   verifyOtpService,
   requestOtpService,
+  getActiveChatByAstrologerIdService
 } from "../services/auth.service.js";
 
 import { getChatMessages } from "../services/messageService.js";
@@ -2836,6 +2837,45 @@ export default {
         );
       }
     },
+
+    // =====================================================
+// GET ACTIVE CHAT BY ASTROLOGER ID
+// =====================================================
+
+getActiveChatByAstrologerId: async (_, __, { user }) => {
+  try {
+    // =====================================================
+    // 1. AUTHENTICATION
+    // =====================================================
+
+    if (!user?.id) {
+      throw new Error("Unauthorized");
+    }
+
+    // =====================================================
+    // 2. GET LOGGED-IN ASTROLOGER ID
+    // =====================================================
+
+    const astrologerId = user.id;
+
+    // =====================================================
+    // 3. FETCH ACTIVE CHAT DETAILS
+    // =====================================================
+
+    return await getActiveChatByAstrologerIdService(
+      astrologerId,
+    );
+  } catch (error) {
+    console.error(
+      "getActiveChatByAstrologerId error:",
+      error,
+    );
+
+    throw new Error(
+      error.message || "Failed to fetch active chat",
+    );
+  }
+},
   },
 
   Mutation: {

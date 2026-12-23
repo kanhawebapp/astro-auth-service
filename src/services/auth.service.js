@@ -61,8 +61,8 @@ export const requestOtpService = async (contactNo) => {
   if (count > OTP_RATE_LIMIT)
     throw new Error("Too many OTP requests. Try later.");
 
-  //const otp = generateOtp();
-  const otp=1234;
+  const otp = generateOtp();
+  //const otp=1234;
   const countryCode="+91";
   const mobile=contactNo.trim();
   await redis.set(`astrologer_otp:${contactNo}`, otp, "EX", OTP_EXPIRE);
@@ -307,4 +307,185 @@ export const logoutService = async (req, res) => {
   }
 
   return "Logged out successfully";
+};
+
+// =====================================================
+// GET ACTIVE CHAT BY ASTROLOGER ID
+// =====================================================
+
+export const getActiveChatByAstrologerIdService = async (
+  astrologerId,
+) => {
+  try {
+    // =====================================================
+    // 1. VALIDATE ASTROLOGER ID
+    // =====================================================
+
+    if (!astrologerId) {
+      throw new Error("Astrologer ID is required");
+    }
+
+    // =====================================================
+    // 2. GET CURRENT CHAT ROOM ID FROM REDIS
+    // =====================================================
+
+    const currentChatKey = `current_chat:${astrologerId}`;
+
+    const roomId = await redis.get(currentChatKey);
+
+    if (!roomId) {
+      return {
+        success: false,
+        message: "No active chat found",
+        data: null,
+      };
+    }
+
+    // =====================================================
+    // 3. GET ACTIVE CHAT DETAILS FROM REDIS
+    // =====================================================
+
+    const activeChatKey = `active_chat:${roomId}`;
+
+    const rawChatData = await redis.get(activeChatKey);
+
+    if (!rawChatData) {
+      return {
+        success: false,
+        message: "Active chat data not found or expired",
+        data: null,
+      };
+    }
+
+    // =====================================================
+    // 4. PARSE ACTIVE CHAT DATA
+    // =====================================================
+
+    let chatData;
+
+    try {
+      chatData = JSON.parse(rawChatData);
+    } catch (error) {
+      console.error("Invalid active chat JSON:", error);
+
+      throw new Error("Invalid active chat data");
+    }
+
+    if (!chatData || typeof chatData !== "object") {
+      throw new Error("Invalid active chat data");
+    }
+
+    // =====================================================
+    // 5. VERIFY ASTROLOGER OWNERSHIP
+    // =====================================================
+
+    if (chatData.astrologerId !== astrologerId) {
+      throw new Error("Access denied");
+    }
+
+    if (!chatData.sessionId || !chatData.userId) {
+      throw new Error("Invalid active chat session data");
+    }
+
+    // =====================================================
+    // 6. GET CHAT TIME AND RATE PER MINUTE
+    // =====================================================
+
+    const startTime = Number(chatData.startTime);
+
+    const chatTime = Number(chatData.chatTime);
+
+    const ratePerMin = Number(chatData.ratePerMin);
+
+    // =====================================================
+    // 7. VALIDATE CHAT DATA
+    // =====================================================
+
+    if (
+      chatData.startTime == null ||
+      chatData.chatTime == null ||
+      chatData.ratePerMin == null ||
+      !Number.isFinite(startTime) ||
+      startTime <= 0 ||
+      !Number.isFinite(chatTime) ||
+      chatTime < 0 ||
+      !Number.isFinite(ratePerMin) ||
+      ratePerMin < 0
+    ) {
+      throw new Error("Invalid chat timing or pricing data");
+    }
+
+    // =====================================================
+    // 8. CALCULATE TOTAL AND REMAINING CHAT TIME
+    // =====================================================
+
+    const currentTime = Date.now();
+
+    const totalSeconds = Math.floor(chatTime * 60);
+
+    const elapsedSeconds = Math.max(
+      0,
+      Math.floor((currentTime - startTime) / 1000),
+    );
+
+    const remainingSeconds = Math.max(
+      0,
+      totalSeconds - elapsedSeconds,
+    );
+
+    const remainingMinutes = Math.floor(
+      remainingSeconds / 60,
+    );
+
+    const endTime = startTime + totalSeconds * 1000;
+
+    // =====================================================
+    // 9. RETURN ACTIVE CHAT DETAILS
+    // =====================================================
+
+    return {
+      success: true,
+
+      message: "Active chat fetched successfully",
+
+      data: {
+        roomId,
+
+        sessionId: chatData.sessionId,
+
+        userId: chatData.userId,
+
+        astrologerId: chatData.astrologerId,
+
+        startTime,
+
+        endTime,
+
+        appliedOffer: chatData.appliedOffer || "NORMAL",
+
+        ratePerMin,
+
+        chatTime,
+
+        totalSeconds,
+
+        elapsedSeconds,
+
+        remainingSeconds,
+
+        remainingMinutes,
+
+        isExpired: remainingSeconds === 0,
+      },
+    };
+  } catch (error) {
+    console.error(
+      "getActiveChatByAstrologerIdService error:",
+      error,
+    );
+
+    throw new Error(
+      error.message || "Failed to fetch active chat",
+    );
+  }
 };

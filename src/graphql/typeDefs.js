@@ -1003,6 +1003,50 @@ export default gql`
     totalVideoCalls: Int!
   }
 
+  # =====================================================
+  # ACTIVE CHAT DATA
+  # =====================================================
+
+  type ActiveChatData {
+    roomId: String!
+
+    sessionId: String!
+
+    userId: String!
+
+    astrologerId: String!
+
+    startTime: Float!
+
+    endTime: Float!
+
+    appliedOffer: String!
+
+    ratePerMin: Float!
+
+    chatTime: Float!
+
+    totalSeconds: Int!
+
+    elapsedSeconds: Int!
+
+    remainingSeconds: Int!
+
+    remainingMinutes: Int!
+
+    isExpired: Boolean!
+  }
+
+  # =====================================================
+  # ACTIVE CHAT RESPONSE
+  # =====================================================
+
+  type ActiveChatResponse {
+    success: Boolean!
+    message: String!
+    data: ActiveChatData
+  }
+
   type Query {
     meAstrologer: Astrologer
     getAstrologerEarnings: AstrologerEarningResponse!
@@ -1080,6 +1124,8 @@ export default gql`
     getMyLiveInteractionHistory(
       searchInput: MyAstrologerLiveInteractionHistorySearchInput
     ): MyAstrologerLiveInteractionHistoryResponse!
+
+    getActiveChatByAstrologerId: ActiveChatResponse!
   }
 
   type Mutation {
