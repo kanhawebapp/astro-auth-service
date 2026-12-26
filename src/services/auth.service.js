@@ -371,7 +371,11 @@ export const getActiveChatByAstrologerIdService = async (
       throw new Error("Invalid active chat data");
     }
 
-    if (!chatData || typeof chatData !== "object") {
+    if (
+      !chatData ||
+      typeof chatData !== "object" ||
+      Array.isArray(chatData)
+    ) {
       throw new Error("Invalid active chat data");
     }
 
@@ -416,34 +420,115 @@ export const getActiveChatByAstrologerIdService = async (
     }
 
     // =====================================================
-    // 8. CALCULATE TOTAL AND REMAINING CHAT TIME
+    // 8. GET USER INTAKE DETAILS USING ROOM ID
     // =====================================================
-    console.log("chatTime--------1",chatTime);
+
+    const intake = await prisma.intake.findFirst({
+      where: {
+        chatId: roomId,
+
+        userId: chatData.userId,
+
+        astrologerId: astrologerId,
+      },
+
+      select: {
+        id: true,
+
+        name: true,
+
+        gender: true,
+
+        birthDate: true,
+
+        birthTime: true,
+
+        birthPlace: true,
+
+        latitude: true,
+
+        longitude: true,
+      },
+
+      orderBy: {
+        createdAt: "desc",
+      },
+    });
+
+    if (!intake) {
+      console.warn(
+        "[ACTIVE CHAT] Intake details not found",
+        {
+          roomId,
+          userId: chatData.userId,
+          astrologerId,
+        },
+      );
+    }
+
+    // =====================================================
+    // 9. FORMAT USER DATE OF BIRTH
+    // =====================================================
+
+    const dob = intake?.birthDate
+      ? new Date(intake.birthDate)
+          .toISOString()
+          .split("T")[0]
+      : null;
+
+    // =====================================================
+    // 10. CALCULATE TOTAL AND REMAINING CHAT TIME
+    // =====================================================
+
+    console.log("chatTime--------1", chatTime);
+
     const currentTime = Date.now();
 
     const totalSeconds = Math.floor(chatTime * 60);
-    console.log("chatTime----totalSeconds----2",totalSeconds);
+
+    console.log(
+      "chatTime----totalSeconds----2",
+      totalSeconds,
+    );
 
     const elapsedSeconds = Math.max(
       0,
       Math.floor((currentTime - startTime) / 1000),
     );
-    console.log("chatTime----elapsedSeconds----3",elapsedSeconds);
+
+    console.log(
+      "chatTime----elapsedSeconds----3",
+      elapsedSeconds,
+    );
+
     const remainingSeconds = Math.max(
       0,
       totalSeconds - elapsedSeconds,
     );
-    console.log("chatTime----remainingSeconds----4",remainingSeconds);
+
+    console.log(
+      "chatTime----remainingSeconds----4",
+      remainingSeconds,
+    );
 
     const remainingMinutes = Math.floor(
       remainingSeconds / 60,
     );
-   console.log("chatTime----remainingMinutes----5",remainingMinutes);
+
+    console.log(
+      "chatTime----remainingMinutes----5",
+      remainingMinutes,
+    );
+
     const endTime = startTime + totalSeconds * 1000;
-    console.log("chatTime----endTime----6",endTime);
+
+    console.log(
+      "chatTime----endTime----6",
+      endTime,
+    );
 
     // =====================================================
-    // 9. RETURN ACTIVE CHAT DETAILS
+    // 11. RETURN ACTIVE CHAT DETAILS
     // =====================================================
 
     return {
@@ -459,6 +544,36 @@ export const getActiveChatByAstrologerIdService = async (
         userId: chatData.userId,
 
         astrologerId: chatData.astrologerId,
+
+        // =============================================
+        // USER INTAKE DETAILS
+        // =============================================
+
+        intakeId: intake?.id ?? null,
+
+        userName: intake?.name ?? null,
+
+        gender: intake?.gender ?? null,
+
+        dob,
+
+        birthTime: intake?.birthTime ?? null,
+
+        birthPlace: intake?.birthPlace ?? null,
+
+        latitude:
+          intake?.latitude != null
+            ? Number(intake.latitude)
+            : null,
+
+        longitude:
+          intake?.longitude != null
+            ? Number(intake.longitude)
+            : null,
+
+        // =============================================
+        // CHAT TIMING AND PRICING DETAILS
+        // =============================================
 
         startTime,
 

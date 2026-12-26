@@ -1006,46 +1006,40 @@ export default gql`
   # =====================================================
   # ACTIVE CHAT DATA
   # =====================================================
+type ActiveChatData {
+  roomId: String
+  sessionId: String
+  userId: String
+  astrologerId: String
 
-  type ActiveChatData {
-    roomId: String!
+  # User intake details
+  intakeId: String
+  userName: String
+  gender: String
+  dob: String
+  birthTime: String
+  birthPlace: String
+  latitude: Float
+  longitude: Float
 
-    sessionId: String!
+  # Chat timing and pricing details
+  startTime: Float
+  endTime: Float
+  appliedOffer: String
+  ratePerMin: Float
+  chatTime: Float
+  totalSeconds: Int
+  elapsedSeconds: Int
+  remainingSeconds: Int
+  remainingMinutes: Int
+  isExpired: Boolean
+}
 
-    userId: String!
-
-    astrologerId: String!
-
-    startTime: Float!
-
-    endTime: Float!
-
-    appliedOffer: String!
-
-    ratePerMin: Float!
-
-    chatTime: Float!
-
-    totalSeconds: Int!
-
-    elapsedSeconds: Int!
-
-    remainingSeconds: Int!
-
-    remainingMinutes: Int!
-
-    isExpired: Boolean!
-  }
-
-  # =====================================================
-  # ACTIVE CHAT RESPONSE
-  # =====================================================
-
-  type ActiveChatResponse {
-    success: Boolean!
-    message: String!
-    data: ActiveChatData
-  }
+type ActiveChatResponse {
+  success: Boolean!
+  message: String!
+  data: ActiveChatData
+}
 
   type Query {
     meAstrologer: Astrologer
