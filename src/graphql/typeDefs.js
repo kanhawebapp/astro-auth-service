@@ -1021,6 +1021,7 @@ type ActiveChatData {
   birthPlace: String
   latitude: Float
   longitude: Float
+  occupation: String
 
   # Chat timing and pricing details
   startTime: Float

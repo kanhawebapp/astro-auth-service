@@ -436,6 +436,7 @@ export const getActiveChatByAstrologerIdService = async (
         id: true,
 
         name: true,
+        occupation:true,
 
         gender: true,
 
