@@ -553,6 +553,7 @@ export const getActiveChatByAstrologerIdService = async (
         intakeId: intake?.id ?? null,
 
         userName: intake?.name ?? null,
+        occupation: intake?.occupation ?? null,
 
         gender: intake?.gender ?? null,
 
