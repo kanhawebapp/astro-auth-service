@@ -334,11 +334,11 @@ export const getActiveChatByAstrologerIdService = async (astrologerId) => {
     // ==========================================
 
     const currentChatKey = `current_chat:${astrologerId}`;
-    const roomId = await redisClient.get(currentChatKey);
+    const roomId = await redis.get(currentChatKey);
 
     if (roomId) {
       const activeChatKey = `active_chat:${roomId}`;
-      const activeChatRaw = await redisClient.get(activeChatKey);
+      const activeChatRaw = await redis.get(activeChatKey);
 
       if (activeChatRaw) {
         const chatData = JSON.parse(activeChatRaw);
@@ -456,11 +456,11 @@ export const getActiveChatByAstrologerIdService = async (astrologerId) => {
     // ==========================================
 
     const currentCallKey = `current_call:${astrologerId}`;
-    const callId = await redisClient.get(currentCallKey);
+    const callId = await redis.get(currentCallKey);
 
     if (callId) {
       const activeCallKey = `active_call:${callId}`;
-      const activeCallRaw = await redisClient.get(activeCallKey);
+      const activeCallRaw = await redis.get(activeCallKey);
 
       if (activeCallRaw) {
         const callData = JSON.parse(activeCallRaw);
