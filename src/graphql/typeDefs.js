@@ -1012,6 +1012,12 @@ enum ActiveSessionType {
   CALL
 }
 
+enum ActiveSessionDurationSource {
+  REDIS
+  WALLET_ESTIMATE
+  UNAVAILABLE
+}
+
 type ActiveChatByAstrologerData {
   type: ActiveSessionType!
 
@@ -1059,8 +1065,11 @@ type ActiveChatByAstrologerData {
   # Remaining duration in minutes
   remainingMinutes: Int
 
-  # Allocated duration availability
+  # Timing availability
   timingAvailable: Boolean!
+
+  # Duration source
+  durationSource: ActiveSessionDurationSource!
 
   # Session expiry status
   isExpired: Boolean!
@@ -1071,7 +1080,6 @@ type ActiveChatByAstrologerResponse {
   message: String!
   data: ActiveChatByAstrologerData
 }
-
 
 
 
