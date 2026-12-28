@@ -1007,7 +1007,7 @@ export default gql`
   # ACTIVE CHAT DATA
   # =====================================================
 
- enum ActiveSessionType {
+enum ActiveSessionType {
   CHAT
   CALL
 }
@@ -1059,6 +1059,9 @@ type ActiveChatByAstrologerData {
   # Remaining duration in minutes
   remainingMinutes: Int
 
+  # Allocated duration availability
+  timingAvailable: Boolean!
+
   # Session expiry status
   isExpired: Boolean!
 }
@@ -1068,7 +1071,6 @@ type ActiveChatByAstrologerResponse {
   message: String!
   data: ActiveChatByAstrologerData
 }
-
 
 
 
