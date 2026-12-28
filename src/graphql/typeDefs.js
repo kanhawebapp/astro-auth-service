@@ -1007,7 +1007,7 @@ export default gql`
   # ACTIVE CHAT DATA
   # =====================================================
 
-  enum ActiveSessionType {
+ enum ActiveSessionType {
   CHAT
   CALL
 }
@@ -1022,32 +1022,31 @@ type ActiveChatByAstrologerData {
   userId: String!
   astrologerId: String!
 
-  # User intake details (CHAT)
   intakeId: String
+
   userName: String
-  occupation: String
-  gender: String
   dob: String
   birthTime: String
+  gender: String
+  occupation: String
   birthPlace: String
+
   latitude: Float
   longitude: Float
 
-  # Timing and pricing
   startTime: Float!
-  endTime: Float!
+  endTime: Float
 
   appliedOffer: String
-
   ratePerMin: Float!
 
   chatTime: Float
   callTime: Float
 
-  totalSeconds: Int!
+  totalSeconds: Int
   elapsedSeconds: Int!
-  remainingSeconds: Int!
-  remainingMinutes: Int!
+  remainingSeconds: Int
+  remainingMinutes: Int
 
   isExpired: Boolean!
 }
@@ -1057,6 +1056,8 @@ type ActiveChatByAstrologerResponse {
   message: String!
   data: ActiveChatByAstrologerData
 }
+
+
 
   type Query {
     meAstrologer: Astrologer
