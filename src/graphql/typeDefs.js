@@ -1024,6 +1024,7 @@ type ActiveChatByAstrologerData {
 
   intakeId: String
 
+  # User details
   userName: String
   dob: String
   birthTime: String
@@ -1031,18 +1032,22 @@ type ActiveChatByAstrologerData {
   occupation: String
   birthPlace: String
 
+  # Birth location coordinates
   latitude: Float
   longitude: Float
 
+  # Session timing
   startTime: Float!
   endTime: Float
 
+  # Pricing and offers
   appliedOffer: String
   ratePerMin: Float!
 
   chatTime: Float
   callTime: Float
 
+  # Duration details
   totalSeconds: Int
   elapsedSeconds: Int!
   remainingSeconds: Int
@@ -1056,6 +1061,8 @@ type ActiveChatByAstrologerResponse {
   message: String!
   data: ActiveChatByAstrologerData
 }
+
+
 
 
 

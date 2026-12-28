@@ -314,8 +314,21 @@ export const logoutService = async (req, res) => {
 // =====================================================
 
 
-const getActiveChatByAstrologerIdService = async (astrologerId) => {
+
+
+export const getActiveChatByAstrologerIdService = async (astrologerId) => {
   try {
+    // Helper: format date as YYYY-MM-DD
+    const formatDob = (dob) => {
+      if (!dob) return null;
+
+      const date = new Date(dob);
+
+      if (Number.isNaN(date.getTime())) return null;
+
+      return date.toISOString().split("T")[0];
+    };
+
     // ==========================================
     // 1. CHECK ACTIVE CHAT
     // ==========================================
@@ -348,16 +361,16 @@ const getActiveChatByAstrologerIdService = async (astrologerId) => {
         } = chatData;
 
         if (
-          !startTime ||
-          !chatTime ||
-          !ratePerMin ||
+          !Number.isFinite(Number(startTime)) ||
+          !Number.isFinite(Number(chatTime)) ||
           Number(chatTime) <= 0 ||
+          !Number.isFinite(Number(ratePerMin)) ||
           Number(ratePerMin) < 0
         ) {
           throw new Error("Invalid chat timing or pricing data");
         }
 
-        // Fetch chat intake details
+        // Fetch intake details
         const intake = await prisma.intake.findFirst({
           where: {
             chatId: roomId,
@@ -378,6 +391,7 @@ const getActiveChatByAstrologerIdService = async (astrologerId) => {
         });
 
         const totalSeconds = Number(chatTime) * 60;
+
         const elapsedSeconds = Math.max(
           0,
           Math.floor((Date.now() - Number(startTime)) / 1000)
@@ -388,11 +402,14 @@ const getActiveChatByAstrologerIdService = async (astrologerId) => {
           totalSeconds - elapsedSeconds
         );
 
+        const remainingMinutes = Math.ceil(remainingSeconds / 60);
+
         const endTime = Number(startTime) + totalSeconds * 1000;
 
         return {
           success: true,
           message: "Active chat fetched successfully",
+
           data: {
             type: "CHAT",
             roomId,
@@ -405,9 +422,7 @@ const getActiveChatByAstrologerIdService = async (astrologerId) => {
             intakeId: intake?.id ?? null,
 
             userName: intake?.name ?? null,
-            dob: intake?.birthDate
-              ? new Date(intake.birthDate).toISOString().split("T")[0]
-              : null,
+            dob: formatDob(intake?.birthDate),
             birthTime: intake?.birthTime ?? null,
             gender: intake?.gender ?? null,
             occupation: intake?.occupation ?? null,
@@ -418,15 +433,18 @@ const getActiveChatByAstrologerIdService = async (astrologerId) => {
 
             startTime: Number(startTime),
             endTime,
+
             appliedOffer: appliedOffer ?? null,
             ratePerMin: Number(ratePerMin),
+
             chatTime: Number(chatTime),
             callTime: null,
 
             totalSeconds,
             elapsedSeconds,
             remainingSeconds,
-            remainingMinutes: Math.ceil(remainingSeconds / 60),
+            remainingMinutes,
+
             isExpired: remainingSeconds <= 0,
           },
         };
@@ -451,7 +469,7 @@ const getActiveChatByAstrologerIdService = async (astrologerId) => {
           throw new Error("Invalid active call data: sessionId missing");
         }
 
-        // Fetch call session and associated user profile
+        // Fetch session and user profile
         const session = await prisma.session.findFirst({
           where: {
             id: callData.sessionId,
@@ -487,16 +505,20 @@ const getActiveChatByAstrologerIdService = async (astrologerId) => {
           throw new Error("Active call session not found");
         }
 
-        if (session.astrologerId !== astrologerId) {
-          throw new Error("Unauthorized active call access");
-        }
-
+        // Use database start time, falling back to Redis loginAt
         const startTime = session.startedAt
           ? new Date(session.startedAt).getTime()
           : Number(callData.loginAt);
 
-        if (!startTime || Number.isNaN(startTime)) {
+        if (!Number.isFinite(startTime) || startTime <= 0) {
           throw new Error("Invalid call start time");
+        }
+
+        // Calculate call duration
+        const totalSeconds = Number(session.durationSec);
+
+        if (!Number.isFinite(totalSeconds) || totalSeconds <= 0) {
+          throw new Error("Invalid call duration");
         }
 
         const elapsedSeconds = Math.max(
@@ -504,11 +526,21 @@ const getActiveChatByAstrologerIdService = async (astrologerId) => {
           Math.floor((Date.now() - startTime) / 1000)
         );
 
+        const remainingSeconds = Math.max(
+          0,
+          totalSeconds - elapsedSeconds
+        );
+
+        const remainingMinutes = Math.ceil(remainingSeconds / 60);
+
+        const endTime = startTime + totalSeconds * 1000;
+
         const user = session.user;
 
         return {
           success: true,
           message: "Active call fetched successfully",
+
           data: {
             type: "CALL",
             roomId: session.roomId ?? null,
@@ -521,9 +553,7 @@ const getActiveChatByAstrologerIdService = async (astrologerId) => {
             intakeId: null,
 
             userName: user?.name ?? null,
-            dob: user?.dob
-              ? new Date(user.dob).toISOString().split("T")[0]
-              : null,
+            dob: formatDob(user?.dob),
             birthTime: user?.birthTime ?? null,
             gender: user?.gender ?? null,
             occupation: user?.occupation ?? null,
@@ -533,27 +563,27 @@ const getActiveChatByAstrologerIdService = async (astrologerId) => {
             longitude: null,
 
             startTime,
-            endTime: session.endedAt
-              ? new Date(session.endedAt).getTime()
-              : null,
+            endTime,
 
             appliedOffer: null,
             ratePerMin: Number(session.ratePerMin ?? 0),
-            chatTime: null,
-            callTime: null,
 
-            totalSeconds: null,
+            chatTime: null,
+            callTime: totalSeconds / 60,
+
+            totalSeconds,
             elapsedSeconds,
-            remainingSeconds: null,
-            remainingMinutes: null,
-            isExpired: false,
+            remainingSeconds,
+            remainingMinutes,
+
+            isExpired: remainingSeconds <= 0,
           },
         };
       }
     }
 
     // ==========================================
-    // 3. NO ACTIVE CHAT OR CALL
+    // 3. NO ACTIVE SESSION
     // ==========================================
 
     return {
@@ -571,6 +601,4 @@ const getActiveChatByAstrologerIdService = async (astrologerId) => {
   }
 };
 
-module.exports = {
-  getActiveChatByAstrologerIdService,
-};
+
