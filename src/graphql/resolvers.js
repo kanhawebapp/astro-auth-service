@@ -2842,7 +2842,11 @@ export default {
 // GET ACTIVE CHAT BY ASTROLOGER ID
 // =====================================================
 
-getActiveChatByAstrologerId: async (_, __, { user }) => {
+getActiveChatByAstrologerId: async (
+  _,
+  __,
+  { user }
+) => {
   try {
     // =====================================================
     // 1. AUTHENTICATION
@@ -2859,20 +2863,24 @@ getActiveChatByAstrologerId: async (_, __, { user }) => {
     const astrologerId = user.id;
 
     // =====================================================
-    // 3. FETCH ACTIVE CHAT DETAILS
+    // 3. FETCH ACTIVE CHAT OR CALL
     // =====================================================
 
-    return await getActiveChatByAstrologerIdService(
-      astrologerId,
-    );
+    const response =
+      await getActiveChatByAstrologerIdService(
+        astrologerId
+      );
+
+    return response;
   } catch (error) {
     console.error(
       "getActiveChatByAstrologerId error:",
-      error,
+      error
     );
 
     throw new Error(
-      error.message || "Failed to fetch active chat",
+      error.message ||
+        "Failed to fetch active chat or call"
     );
   }
 },

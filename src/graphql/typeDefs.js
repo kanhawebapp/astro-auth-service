@@ -1015,16 +1015,19 @@ export default gql`
 type ActiveChatByAstrologerData {
   type: ActiveSessionType!
 
+  # Room and call details
   roomId: String
   callId: String
 
+  # Session details
   sessionId: String!
   userId: String!
   astrologerId: String!
 
+  # Intake details
   intakeId: String
 
-  # User details
+  # User birth details
   userName: String
   dob: String
   birthTime: String
@@ -1036,7 +1039,7 @@ type ActiveChatByAstrologerData {
   latitude: Float
   longitude: Float
 
-  # Session timing
+  # Session timing in milliseconds
   startTime: Float!
   endTime: Float
 
@@ -1044,15 +1047,19 @@ type ActiveChatByAstrologerData {
   appliedOffer: String
   ratePerMin: Float!
 
+  # Duration in minutes
   chatTime: Float
   callTime: Float
 
-  # Duration details
+  # Duration in seconds
   totalSeconds: Int
   elapsedSeconds: Int!
   remainingSeconds: Int
+
+  # Remaining duration in minutes
   remainingMinutes: Int
 
+  # Session expiry status
   isExpired: Boolean!
 }
 
