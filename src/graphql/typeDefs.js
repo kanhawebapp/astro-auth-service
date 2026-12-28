@@ -1006,40 +1006,56 @@ export default gql`
   # =====================================================
   # ACTIVE CHAT DATA
   # =====================================================
-type ActiveChatData {
-  roomId: String
-  sessionId: String
-  userId: String
-  astrologerId: String
 
-  # User intake details
+  enum ActiveSessionType {
+  CHAT
+  CALL
+}
+
+type ActiveChatByAstrologerData {
+  type: ActiveSessionType!
+
+  roomId: String
+  callId: String
+
+  sessionId: String!
+  userId: String!
+  astrologerId: String!
+
+  # User intake details (CHAT)
   intakeId: String
   userName: String
+  occupation: String
   gender: String
   dob: String
   birthTime: String
   birthPlace: String
   latitude: Float
   longitude: Float
-  occupation: String
 
-  # Chat timing and pricing details
-  startTime: Float
-  endTime: Float
+  # Timing and pricing
+  startTime: Float!
+  endTime: Float!
+
   appliedOffer: String
-  ratePerMin: Float
+
+  ratePerMin: Float!
+
   chatTime: Float
-  totalSeconds: Int
-  elapsedSeconds: Int
-  remainingSeconds: Int
-  remainingMinutes: Int
-  isExpired: Boolean
+  callTime: Float
+
+  totalSeconds: Int!
+  elapsedSeconds: Int!
+  remainingSeconds: Int!
+  remainingMinutes: Int!
+
+  isExpired: Boolean!
 }
 
-type ActiveChatResponse {
+type ActiveChatByAstrologerResponse {
   success: Boolean!
   message: String!
-  data: ActiveChatData
+  data: ActiveChatByAstrologerData
 }
 
   type Query {
@@ -1120,7 +1136,7 @@ type ActiveChatResponse {
       searchInput: MyAstrologerLiveInteractionHistorySearchInput
     ): MyAstrologerLiveInteractionHistoryResponse!
 
-    getActiveChatByAstrologerId: ActiveChatResponse!
+    getActiveChatByAstrologerId: ActiveChatByAstrologerResponse!
   }
 
   type Mutation {
